@@ -1,1 +1,106 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BERTY AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080910;color:white;
+ font-family:Tahoma;text-align:center;
+}
+header{padding:20px;font-size:28px;color:#ed263f;font-weight:bold}
+.monster{
+ margin:55px auto 20px;width:180px;height:210px;
+ position:relative;animation:float 3s infinite ease-in-out;
+}
+.head{
+ width:155px;height:145px;margin:auto;
+ background:#17151c;border-radius:48% 48% 40% 40%;
+ box-shadow:0 0 35px #c00;
+ position:relative;
+}
+.eye{
+ position:absolute;top:62px;width:22px;height:12px;
+ background:red;border-radius:50%;
+ box-shadow:0 0 18px red;
+}
+.eye:first-child{left:32px}
+.eye:nth-child(2){right:32px}
+.mouth{
+ position:absolute;top:102px;left:48px;width:60px;
+ height:20px;border-bottom:5px solid white;
+ border-radius:50%;
+}
+.body{
+ width:120px;height:85px;margin:-5px auto;
+ background:#17151c;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);
+}
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-15px)}
+}
+.chat{
+ max-width:500px;margin:20px auto;padding:15px;
+ background:#151722;border-radius:15px;
+}
+input{
+ width:70%;padding:12px;border:0;border-radius:8px;
+ background:#252838;color:white;
+}
+button{
+ padding:12px;background:#a71930;color:white;
+ border:0;border-radius:8px;cursor:pointer;
+}
+#answer{min-height:45px;padding:12px}
+</style>
+</head>
+<body>
+<header>BERTY AI 👁</header>
+
+<div class="monster">
+ <div class="head">
+  <div class="eye"></div>
+  <div class="eye"></div>
+  <div class="mouth"></div>
+ </div>
+ <div class="body"></div>
+</div>
+
+<h3>من برتی هستم...</h3>
+<div class="chat">
+ <div id="answer">صدایم می‌کنی؟</div>
+ <input id="msg" placeholder="با برتی حرف بزن...">
+ <button onclick="talk()">ارسال</button>
+ <br><br>
+ <button onclick="listen()">🎙️ صحبت با برتی</button>
+</div>
+
+<script>
+function talk(){
+ let t=document.getElementById("msg").value;
+ if(!t)return;
+ let a="جالبه... بیشتر برام تعریف کن.";
+ if(t.includes("سلام"))a="سلام... بالاخره اومدی!";
+ if(t.includes("اسم"))a="من برتی هستم... مراقب باش!";
+ document.getElementById("answer").innerText=a;
+ let u=new SpeechSynthesisUtterance(a);
+ u.lang="fa-IR";u.pitch=0.5;u.rate=0.8;
+ speechSynthesis.speak(u);
+}
+function listen(){
+ let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){alert("لطفاً از Chrome استفاده کن.");return;}
+ let r=new R();r.lang="fa-IR";
+ r.onresult=e=>{
+ document.getElementById("msg").value=e.results[0][0].transcript;
+ talk();
+ };
+ r.start();
+}
+</script>
+</body>
+</html>
+
