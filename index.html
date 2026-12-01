@@ -4,151 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BERTY AI</title>
+<title>BERTY - برتی</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080910;color:white;
- font-family:Tahoma;text-align:center;
+  margin:0;background:#050505;color:white;
+  font-family:Tahoma,Arial;text-align:center;
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;
 }
-header{padding:20px;font-size:28px;color:#ed263f;font-weight:bold}
+.container{width:90%;max-width:500px}
+h1{color:#e00000;letter-spacing:8px;font-size:42px}
 .monster{
- margin:55px auto 20px;width:180px;height:210px;
- position:relative;animation:float 3s infinite ease-in-out;
-}
-.head{
- width:155px;height:145px;margin:auto;
- background:#17151c;border-radius:48% 48% 40% 40%;
- box-shadow:0 0 35px #c00;
- position:relative;
+  width:220px;height:220px;margin:30px auto;
+  background:radial-gradient(circle,#242424,#080808 70%);
+  border-radius:48% 48% 42% 42%;
+  box-shadow:0 0 45px #750000;
+  display:flex;align-items:center;justify-content:center;
+  gap:35px;animation:breathe 3s infinite;
 }
 .eye{
- position:absolute;top:62px;width:22px;height:12px;
- background:red;border-radius:50%;
- box-shadow:0 0 18px red;
+  width:35px;height:48px;border-radius:50%;
+  background:#ff0000;box-shadow:0 0 25px red;
+  animation:blink 4s infinite;
 }
-.eye:first-child{left:32px}
-.eye:nth-child(2){right:32px}
-.mouth{
- position:absolute;top:102px;left:48px;width:60px;
- height:20px;border-bottom:5px solid white;
- border-radius:50%;
-}
-.body{
- width:120px;height:85px;margin:-5px auto;
- background:#17151c;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);
-}
-@keyframes float{
- 0%,100%{transform:translateY(0)}
- 50%{transform:translateY(-15px)}
-}
-.chat{
- max-width:500px;margin:20px auto;padding:15px;
- background:#151722;border-radius:15px;
-}
-input{
- width:70%;padding:12px;border:0;border-radius:8px;
- background:#252838;color:white;
-}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@keyframes blink{0%,45%,50%,100%{opacity:1}47%{opacity:0}}
+#answer{min-height:35px;color:#ff3333;font-size:18px}
 button{
- padding:12px;background:#a71930;color:white;
- border:0;border-radius:8px;cursor:pointer;
+  background:#a00000;color:white;border:0;
+  padding:14px 25px;border-radius:10px;
+  font-size:17px;margin:8px;cursor:pointer;
 }
-#answer{min-height:45px;padding:12px}
+button:hover{background:#e00000}
+#status{color:#aaa;font-size:13px}
 </style>
 </head>
 <body>
-<header>BERTY AI 👁</header>
-
+<div class="container">
+<h1>BERTY</h1>
 <div class="monster">
- <div class="head">
   <div class="eye"></div>
   <div class="eye"></div>
-  <div class="mouth"></div>
- </div>
- <div class="body"></div>
 </div>
-
-<h3>من برتی هستم...</h3>
-<div class="chat">
- <div id="answer">صدایم می‌کنی؟</div>
- <input id="msg" placeholder="با برتی حرف بزن...">
- <button onclick="talk()">ارسال</button>
- <br><br>
- <button onclick="listen()">🎙️ صحبت با برتی</button>
+<p id="answer">من برتی هستم... صدایم می‌کنی؟</p>
+<p id="status">هنوز گوش نمی‌کنم...</p>
+<button onclick="startBerty()">شروع گوش دادن</button>
+<button onclick="stopBerty()">توقف</button>
 </div>
 
 <script>
-
-let listening = false;
 let recognition;
+let listening=false;
 
-function speak(text) {
-  document.getElementById("answer").innerText = text;
-
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "fa-IR";
-  voice.pitch = 0.4;
-  voice.rate = 0.8;
-
+function speak(text){
+  document.getElementById("answer").innerText=text;
   speechSynthesis.cancel();
+  let voice=new SpeechSynthesisUtterance(text);
+  voice.lang="fa-IR";
+  voice.pitch=0.4;
+  voice.rate=0.8;
   speechSynthesis.speak(voice);
 }
 
-function startBerty() {
-  const Speech = window.SpeechRecognition ||
-                 window.webkitSpeechRecognition;
-
-  if (!Speech) {
-    alert("برای این قابلیت از Google Chrome استفاده کن.");
+function startBerty(){
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){
+    alert("برای شنیدن صدا از Google Chrome استفاده کن.");
     return;
   }
+  if(listening)return;
 
-  recognition = new Speech();
-  recognition.lang = "fa-IR";
-  recognition.continuous = true;
-  recognition.interimResults = false;
+  recognition=new Speech();
+  recognition.lang="fa-IR";
+  recognition.continuous=true;
+  recognition.interimResults=false;
 
-  recognition.onresult = function(event) {
-    let text = event.results[event.results.length - 1][0].transcript;
-
-    if (text.includes("برتی")) {
+  recognition.onresult=function(event){
+    let text=event.results[event.results.length-1][0].transcript;
+    if(text.includes("برتی")){
       speak("جانم... صدایم کردی؟");
     }
   };
 
-  recognition.onend = function() {
-    if (listening) {
-      setTimeout(() => {
-        try { recognition.start(); } catch(e) {}
-      }, 1000);
+  recognition.onend=function(){
+    if(listening){
+      setTimeout(()=>{
+        try{recognition.start()}catch(e){}
+      },1000);
     }
   };
 
-  recognition.start();
-  listening = true;
-  speak("من گوش می‌کنم...");
+  recognition.onerror=function(){
+    document.getElementById("status").innerText="مشکل در میکروفون؛ دوباره امتحان کن.";
+  };
+
+  try{
+    recognition.start();
+    listening=true;
+    document.getElementById("status").innerText="برتی دارد گوش می‌کند...";
+    speak("من گوش می‌کنم...");
+  }catch(e){
+    document.getElementById("status").innerText="اجازه میکروفون را بررسی کن.";
+  }
 }
 
-function stopBerty() {
-  listening = false;
-  if (recognition) recognition.stop();
+function stopBerty(){
+  listening=false;
+  if(recognition)recognition.stop();
+  document.getElementById("status").innerText="برتی متوقف شد.";
   speak("فعلاً گوش نمی‌کنم...");
-}
-
-startBerty();
-
-function listen(){
- let R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!R){alert("لطفاً از Chrome استفاده کن.");return;}
- let r=new R();r.lang="fa-IR";
- r.onresult=e=>{
- document.getElementById("msg").value=e.results[0][0].transcript;
- talk();
- };
- r.start();
 }
 </script>
 </body>
 </html>
-
